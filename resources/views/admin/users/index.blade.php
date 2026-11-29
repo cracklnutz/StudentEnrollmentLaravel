@@ -105,7 +105,7 @@
                                         @if ($user->role === 'admin')
                                             <a
                                                 href="{{ route('admin.users.edit', $user) }}"
-                                                class="ml-2 px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                                                class="mt-2 inline-block px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                                             >
                                                 Edit
                                             </a>
