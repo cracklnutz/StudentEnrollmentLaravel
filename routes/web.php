@@ -20,22 +20,23 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-<<<<<<< HEAD
-// --- JIREH ROUTES: ENROLLMENTS & AUDIT LOGS ---
-Route::get('/enrollments', [\App\Http\Controllers\EnrollmentController::class, 'index'])->name('enrollments.index');
-Route::get('/enrollments/create', [\App\Http\Controllers\EnrollmentController::class, 'create'])->name('enrollments.create');
-Route::post('/enrollments/add-course', [\App\Http\Controllers\EnrollmentController::class, 'addCourse'])->name('enrollments.add-course');
-Route::delete('/enrollments/items/{item}', [\App\Http\Controllers\EnrollmentController::class, 'removeCourse'])->name('enrollments.remove-course');
-Route::post('/enrollments/{enrollment}/submit', [\App\Http\Controllers\EnrollmentController::class, 'submit'])->name('enrollments.submit');
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/enrollments', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'index'])->name('enrollments.index');
-    Route::post('/enrollments/{enrollment}/approve', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'approve'])->name('enrollments.approve');
-    Route::post('/enrollments/{enrollment}/cancel', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'cancel'])->name('enrollments.cancel');
-    Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
+// --- JIREH ROUTES: ENROLLMENTS & AUDIT LOGS ---
+Route::middleware('auth')->group(function () {
+    Route::get('/enrollments', [\App\Http\Controllers\EnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('/enrollments/create', [\App\Http\Controllers\EnrollmentController::class, 'create'])->name('enrollments.create');
+    Route::post('/enrollments/add-course', [\App\Http\Controllers\EnrollmentController::class, 'addCourse'])->name('enrollments.add-course');
+    Route::delete('/enrollments/items/{item}', [\App\Http\Controllers\EnrollmentController::class, 'removeCourse'])->name('enrollments.remove-course');
+    Route::post('/enrollments/{enrollment}/submit', [\App\Http\Controllers\EnrollmentController::class, 'submit'])->name('enrollments.submit');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/enrollments', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'index'])->name('enrollments.index');
+        Route::post('/enrollments/{enrollment}/approve', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'approve'])->name('enrollments.approve');
+        Route::post('/enrollments/{enrollment}/cancel', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'cancel'])->name('enrollments.cancel');
+        Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
+    });
 });
 
 require __DIR__.'/auth.php';
-=======
+
 require __DIR__.'/auth.php';
->>>>>>> origin/provida-studentenrollment
