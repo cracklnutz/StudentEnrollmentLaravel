@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('approved_by_admin_id')->nullable()->constrained('admins')->nullOnDelete();
+            $table->string('semester');
+            $table->string('status')->default('draft');
+            $table->unsignedInteger('total_units')->default(0);
             $table->timestamps();
         });
     }
