@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
+            $table->string('course_code')->unique();
+            $table->string('title');
+            $table->unsignedInteger('units');
+            $table->unsignedInteger('max_slots');
+            $table->unsignedInteger('enrolled_count')->default(0);
             $table->timestamps();
         });
     }

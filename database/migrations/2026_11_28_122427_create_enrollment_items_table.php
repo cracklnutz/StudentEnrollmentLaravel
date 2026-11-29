@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('enrollment_items', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('enrollment_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('course_id')->constrained()->cascadeOnDelete();
+            $table->string('grade_status')->default('enrolled');
             $table->timestamps();
         });
     }
