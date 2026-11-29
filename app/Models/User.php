@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'student_number', 'role', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,6 +29,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -45,10 +47,33 @@ class User extends Authenticatable
 
     public function hasPassedCourse(int $courseId): bool
     {
-        if ($this->relationLoaded('passedCourses')) {
-            return $this->passedCourses->contains('id', $courseId);
-        }
+        return EnrollmentItem::whereHas('enrollment', function ($query) {
+            $query->where('user_id', $this->id);
+        })
+        ->where('course_id', $courseId)
+        ->where('grade_status', 'passed')
+        ->exists();
+    }
 
-        return $this->passedCourses()->where('courses.id', $courseId)->exists();
+    public function activate(): void
+    {
+        $this->is_active = true;
+        $this->save();
+    }
+
+    public function deactivate(): void
+    {
+        $this->is_active = false;
+        $this->save();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function admin(): HasOne
+    {
+        return $this->hasOne(Admin::class);
     }
 }

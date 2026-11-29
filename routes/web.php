@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/enrollments/items/{item}', [\App\Http\Controllers\EnrollmentController::class, 'removeCourse'])->name('enrollments.remove-course');
     Route::post('/enrollments/{enrollment}/submit', [\App\Http\Controllers\EnrollmentController::class, 'submit'])->name('enrollments.submit');
 
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/enrollments', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'index'])->name('enrollments.index');
         Route::post('/enrollments/{enrollment}/approve', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'approve'])->name('enrollments.approve');
         Route::post('/enrollments/{enrollment}/cancel', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'cancel'])->name('enrollments.cancel');
@@ -37,6 +37,21 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-require __DIR__.'/auth.php';
+// --- FAITH ROUTES: USER MANAGEMENT ---
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
+
+    Route::patch('/users/{user}/activate', [\App\Http\Controllers\Admin\UserController::class, 'activate'])->name('users.activate');
+
+    Route::patch('/users/{user}/deactivate', [\App\Http\Controllers\Admin\UserController::class, 'deactivate'])->name('users.deactivate');
+
+    Route::get('/users/{user}/edit', [\App\Http\Controllers\Admin\UserController::class, 'edit'])
+    ->name('users.edit');
+
+    Route::patch('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])
+    ->name('users.update');
+    
+    });
 
 require __DIR__.'/auth.php';
+
