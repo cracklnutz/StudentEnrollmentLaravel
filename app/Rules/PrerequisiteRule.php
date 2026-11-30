@@ -24,4 +24,11 @@ class PrerequisiteRule extends RegistrationRule
     {
         return "Missing prerequisite(s) for {$course->course_code}.";
     }
+
+    public function getErrorMessage(): string
+    {
+        return method_exists($this, 'message')
+            ? $this->message()
+            : 'You have not completed the required prerequisites for this program.';
+    }
 }

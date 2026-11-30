@@ -16,4 +16,11 @@ class SlotRule extends RegistrationRule
     {
         return "No available slots left for {$course->course_code}.";
     }
+
+    public function getErrorMessage(): string
+    {
+        return method_exists($this, 'message')
+            ? $this->message()
+            : 'This program has reached its maximum slot capacity.';
+    }
 }
