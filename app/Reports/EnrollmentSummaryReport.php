@@ -26,7 +26,9 @@ class EnrollmentSummaryReport implements ReportInterface
             ->orderByDesc('semester')
             ->pluck('semester');
 
-        $courses = Course::orderBy('course_code')->get();
+        $courses = Course::where('course_code', 'not like', 'REQ-%')
+            ->orderBy('course_code')
+            ->get();
 
         return [
             'semester' => $semester !== '' ? $semester : 'All Semesters',

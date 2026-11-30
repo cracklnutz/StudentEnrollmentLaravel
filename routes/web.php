@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\EnrollmentApprovalController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,40 +25,40 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-
 // --- JIREH ROUTES: ENROLLMENTS & AUDIT LOGS ---
 Route::middleware('auth')->group(function () {
-    Route::get('/enrollments', [\App\Http\Controllers\EnrollmentController::class, 'index'])->name('enrollments.index');
-    Route::get('/enrollments/create', [\App\Http\Controllers\EnrollmentController::class, 'create'])->name('enrollments.create');
-    Route::post('/enrollments/add-course', [\App\Http\Controllers\EnrollmentController::class, 'addCourse'])->name('enrollments.add-course');
-    Route::delete('/enrollments/items/{item}', [\App\Http\Controllers\EnrollmentController::class, 'removeCourse'])->name('enrollments.remove-course');
-    Route::post('/enrollments/{enrollment}/submit', [\App\Http\Controllers\EnrollmentController::class, 'submit'])->name('enrollments.submit');
+    Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('/enrollments/create', [EnrollmentController::class, 'create'])->name('enrollments.create');
+    Route::post('/enrollments/add-course', [EnrollmentController::class, 'addCourse'])->name('enrollments.add-course');
+    Route::delete('/enrollments/items/{item}', [EnrollmentController::class, 'removeCourse'])->name('enrollments.remove-course');
+    Route::post('/enrollments/{enrollment}/submit', [EnrollmentController::class, 'submit'])->name('enrollments.submit');
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
-        Route::get('/enrollments', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'index'])->name('enrollments.index');
-        Route::post('/enrollments/{enrollment}/approve', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'approve'])->name('enrollments.approve');
-        Route::post('/enrollments/{enrollment}/cancel', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'cancel'])->name('enrollments.cancel');
-        Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
-        Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/cor/{enrollment}', [\App\Http\Controllers\Admin\ReportController::class, 'cor'])->name('reports.cor');
+        Route::get('/enrollments', [EnrollmentApprovalController::class, 'index'])->name('enrollments.index');
+        Route::post('/enrollments/{enrollment}/approve', [EnrollmentApprovalController::class, 'approve'])->name('enrollments.approve');
+        Route::post('/enrollments/{enrollment}/cancel', [EnrollmentApprovalController::class, 'cancel'])->name('enrollments.cancel');
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/cor/{enrollment}', [ReportController::class, 'cor'])->name('reports.cor');
+        Route::get('/users/{user}/requirements', [UserController::class, 'requirements'])->name('users.requirements');
+        Route::put('/users/{user}/requirements', [UserController::class, 'updateRequirements'])->name('users.requirements.update');
     });
 });
 
 // --- FAITH ROUTES: USER MANAGEMENT ---
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
 
-    Route::patch('/users/{user}/activate', [\App\Http\Controllers\Admin\UserController::class, 'activate'])->name('users.activate');
+    Route::patch('/users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
 
-    Route::patch('/users/{user}/deactivate', [\App\Http\Controllers\Admin\UserController::class, 'deactivate'])->name('users.deactivate');
+    Route::patch('/users/{user}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
 
-    Route::get('/users/{user}/edit', [\App\Http\Controllers\Admin\UserController::class, 'edit'])
-    ->name('users.edit');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])
+        ->name('users.edit');
 
-    Route::patch('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])
-    ->name('users.update');
+    Route::patch('/users/{user}', [UserController::class, 'update'])
+        ->name('users.update');
 
-    });
+});
 
 require __DIR__.'/auth.php';
-

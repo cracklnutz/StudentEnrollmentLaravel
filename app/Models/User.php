@@ -47,12 +47,16 @@ class User extends Authenticatable
 
     public function hasPassedCourse(int $courseId): bool
     {
+        if ($this->passedCourses()->where('courses.id', $courseId)->exists()) {
+            return true;
+        }
+
         return EnrollmentItem::whereHas('enrollment', function ($query) {
             $query->where('user_id', $this->id);
         })
-        ->where('course_id', $courseId)
-        ->where('grade_status', 'passed')
-        ->exists();
+            ->where('course_id', $courseId)
+            ->where('grade_status', 'passed')
+            ->exists();
     }
 
     public function activate(): void

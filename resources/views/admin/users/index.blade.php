@@ -16,9 +16,9 @@
                         User Management
                     </h1>
 
-                    @if (session('success'))
+                    @if (session('success') || session('status'))
                         <div class="mb-6 p-4 bg-green-100 text-green-800 rounded-md">
-                            {{ session('success') }}
+                            {{ session('success') ?? session('status') }}
                         </div>
                     @endif
 
@@ -117,6 +117,15 @@
                                             class="mt-2 inline-block px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                                             >
                                                 {{ $user->role === 'admin' ? 'Edit' : 'Make Admin' }}
+                                            </a>
+                                        @endif
+
+                                        @if ($user->role === 'student')
+                                            <a
+                                                href="{{ route('admin.users.requirements', $user) }}"
+                                                class="mt-2 inline-block px-3 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                                            >
+                                                Requirements
                                             </a>
                                         @endif
                                     </td>

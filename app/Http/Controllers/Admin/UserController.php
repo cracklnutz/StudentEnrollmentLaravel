@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
@@ -13,13 +17,13 @@ class UserController extends Controller
         $search = $request->input('search');
 
         $users = User::with('admin')
-        ->when($search, function ($query, $search) {
-            $query->where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->orWhere('student_number', 'like', "%{$search}%");
-        })
-        ->paginate(10)
-        ->withQueryString();
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('student_number', 'like', "%{$search}%");
+            })
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.users.index', compact('users', 'search'));
     }
@@ -63,5 +67,56 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')
             ->with('success', 'Admin profile updated successfully.');
+    }
+
+    public function requirements(User $user): View
+    {
+        if ($user->role !== 'student') {
+            abort(404);
+        }
+
+        $requirements = Course::where('course_code', 'like', 'REQ-%')
+            ->orderBy('course_code')
+            ->get();
+
+        $passedIds = DB::table('student_courses')
+            ->where('user_id', $user->id)
+            ->where('status', 'passed')
+            ->pluck('course_id')
+            ->all();
+
+        return view('admin.users.requirements', compact('user', 'requirements', 'passedIds'));
+    }
+
+    public function updateRequirements(Request $request, User $user): RedirectResponse
+    {
+        if ($user->role !== 'student') {
+            abort(404);
+        }
+
+        $selectedIds = array_map('intval', $request->input('requirement_ids', []));
+
+        $requirementIds = Course::where('course_code', 'like', 'REQ-%')->pluck('id');
+
+        foreach ($requirementIds as $reqId) {
+            if (in_array($reqId, $selectedIds, true)) {
+                DB::table('student_courses')->updateOrInsert(
+                    ['user_id' => $user->id, 'course_id' => $reqId],
+                    [
+                        'status' => 'passed',
+                        'updated_at' => now(),
+                        'created_at' => now(),
+                    ]
+                );
+            } else {
+                DB::table('student_courses')
+                    ->where('user_id', $user->id)
+                    ->where('course_id', $reqId)
+                    ->delete();
+            }
+        }
+
+        return redirect()->route('admin.users.index')
+            ->with('status', "Updated admission requirements for {$user->name}.");
     }
 }
