@@ -21,6 +21,8 @@ class EnrollmentController extends Controller
 
     public function index(): View
     {
+
+
         $this->ensureStudent();
         $enrollments = Enrollment::with('items.course')
             ->where('user_id', Auth::id())
@@ -46,6 +48,7 @@ class EnrollmentController extends Controller
             );
 
         $courses = Course::query()
+            ->where('course_code', 'not like', 'REQ-%')
             ->when($request->search, function ($query, $search) {
                 $query->where('course_code', 'like', "%{$search}%")
                       ->orWhere('title', 'like', "%{$search}%");
