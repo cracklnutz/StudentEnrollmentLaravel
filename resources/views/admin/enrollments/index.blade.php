@@ -28,7 +28,6 @@
                         <th class="py-2">Student</th>
                         <th class="py-2">Semester</th>
                         <th class="py-2">Subjects</th>
-                        <th class="py-2">Units</th>
                         <th class="py-2">Status</th>
                         <th class="py-2 text-right">Actions</th>
                     </tr>
@@ -45,7 +44,6 @@
                                     </span>
                                 @endforeach
                             </td>
-                            <td class="py-3">{{ $enrollment->total_units }}</td>
                             <td class="py-3 uppercase font-semibold text-xs">{{ $enrollment->status }}</td>
                             <td class="py-3 text-right space-x-2">
                                 @if ($enrollment->status === 'pending')
@@ -68,7 +66,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-6 text-center text-gray-500">No submitted enrollments found.</td>
+                            <td colspan="5" class="py-6 text-center text-gray-500">No submitted enrollments found.</td>
                         </tr>
                     @endforelse
                 </tbody>

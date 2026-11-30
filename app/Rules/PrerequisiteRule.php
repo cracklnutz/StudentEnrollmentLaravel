@@ -12,6 +12,11 @@ class PrerequisiteRule extends RegistrationRule
         $prerequisites = $course->prerequisites()->get();
 
         foreach ($prerequisites as $prerequisite) {
+            // REQ-TOR is only enforced for transferee students
+            if (strtoupper(trim($prerequisite->course_code)) === 'REQ-TOR' && ! $student->is_transferee) {
+                continue;
+            }
+
             if (! method_exists($student, 'hasPassedCourse') || ! $student->hasPassedCourse($prerequisite->id)) {
                 return false;
             }

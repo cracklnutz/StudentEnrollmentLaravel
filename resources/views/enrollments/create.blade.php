@@ -14,7 +14,7 @@
         {{-- Current Draft Cart --}}
         <div class="bg-white shadow-sm rounded-lg p-6">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="font-semibold text-lg">Selected Courses (Total Units: {{ $draft->total_units }})</h3>
+                <h3 class="font-semibold text-lg">Selected Courses</h3>
                 @if ($draft->items->isNotEmpty())
                     <form method="POST" action="{{ route('enrollments.submit', $draft) }}">
                         @csrf
@@ -30,7 +30,6 @@
                     <tr class="border-b text-gray-600">
                         <th class="py-2">Code</th>
                         <th class="py-2">Title</th>
-                        <th class="py-2">Units</th>
                         <th class="py-2 text-right">Action</th>
                     </tr>
                 </thead>
@@ -39,7 +38,6 @@
                         <tr>
                             <td class="py-2 font-medium">{{ $item->course->course_code }}</td>
                             <td class="py-2">{{ $item->course->title }}</td>
-                            <td class="py-2">{{ $item->course->units }}</td>
                             <td class="py-2 text-right">
                                 <form method="POST" action="{{ route('enrollments.remove-course', $item) }}">
                                     @csrf
@@ -50,7 +48,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-4 text-center text-gray-500">No courses added to your draft yet.</td>
+                            <td colspan="3" class="py-4 text-center text-gray-500">No courses added to your draft yet.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -73,7 +71,6 @@
                     <tr class="border-b text-gray-600">
                         <th class="py-2">Code</th>
                         <th class="py-2">Title</th>
-                        <th class="py-2">Units</th>
                         <th class="py-2">Slots</th>
                         <th class="py-2 text-right">Action</th>
                     </tr>
@@ -83,7 +80,6 @@
                         <tr>
                             <td class="py-2 font-medium">{{ $course->course_code }}</td>
                             <td class="py-2">{{ $course->title }}</td>
-                            <td class="py-2">{{ $course->units }}</td>
                             <td class="py-2">{{ $course->enrolled_count }} / {{ $course->max_slots }}</td>
                             <td class="py-2 text-right">
                                 <form method="POST" action="{{ route('enrollments.add-course') }}">
@@ -98,7 +94,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-4 text-center text-gray-500">No courses found.</td>
+                            <td colspan="4" class="py-4 text-center text-gray-500">No courses found.</td>
                         </tr>
                     @endforelse
                 </tbody>

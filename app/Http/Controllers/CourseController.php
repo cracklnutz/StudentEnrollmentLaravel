@@ -23,14 +23,15 @@ class CourseController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim((string)$request->string('search'));
-        $availability = (string)$request->string('availability', 'all');
-        $college = trim((string)$request->string('college', ''));
+        $search = trim((string) $request->string('search'));
+        $availability = (string) $request->string('availability', 'all');
+        $college = trim((string) $request->string('college', ''));
 
         $query = Course::query()
             ->with('prerequisites')
             ->where('course_code', 'not like', 'REQ-%')
-            ->when($search !== '', function ($q) use ($search) {$q->where(function ($inner) use ($search) {
+            ->when($search !== '', function ($q) use ($search) {
+                $q->where(function ($inner) use ($search) {
                     $inner->where('course_code', 'like', "\%{$search}%")
                         ->orWhere('title', 'like', "%{$search}%")
                         ->orWhere('college', 'like', "%{$search}%");
@@ -40,15 +41,17 @@ class CourseController extends Controller
                 $cleanCollege = trim($college);
                 $q->whereRaw('LOWER(TRIM(college)) = ?', [mb_strtolower($cleanCollege)]);
             })
-            ->when($availability === 'available', function ($q) {$q->whereColumn('enrolled_count', '<', 'max_slots');
+            ->when($availability === 'available', function ($q) {
+                $q->whereColumn('enrolled_count', '<', 'max_slots');
             })
-            ->when($availability === 'full', function ($q) {$q->whereColumn('enrolled_count', '>=', 'max_slots');
+            ->when($availability === 'full', function ($q) {
+                $q->whereColumn('enrolled_count', '>=', 'max_slots');
             })
             ->orderBy('college')
             ->orderBy('course_code')
             ->orderBy('title');
 
-        $courses =$query->paginate(50)->withQueryString();
+        $courses = $query->paginate(50)->withQueryString();
 
         return view('courses.index', [
             'courses' => $courses,
@@ -74,11 +77,11 @@ class CourseController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'course_code' => ['required', 'string', 'max:30', 'unique:courses,course_code'],
             'title' => ['required', 'string', 'max:150'],
             'college' => ['required', 'string', Rule::in(self::COLLEGES)],
-            'units' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'units' => ['nullable', 'integer', 'min:0', 'max:12'],
             'max_slots' => ['required', 'integer', 'min:1', 'max:500'],
             'prerequisite_ids' => ['nullable', 'array'],
             'prerequisite_ids.*' => ['string', 'max:50'],
@@ -88,12 +91,12 @@ class CourseController extends Controller
             'course_code' => strtoupper(trim($validated['course_code'])),
             'title' => trim($validated['title']),
             'college' => trim($validated['college']),
-            'units' => (int) ($validated['units'] ?? 3), 'max_slots' => (int)$validated['max_slots'],
+            'units' => (int) ($validated['units'] ?? 0), 'max_slots' => (int) $validated['max_slots'],
             'enrolled_count' => 0,
         ]);
 
-        $prerequisiteIds =$this->resolvePrerequisiteIds(
-            $validated['prerequisite_ids'] ?? [],$course->id
+        $prerequisiteIds = $this->resolvePrerequisiteIds(
+            $validated['prerequisite_ids'] ?? [], $course->id
         );
 
         $course->prerequisites()->sync($prerequisiteIds);
@@ -105,7 +108,8 @@ class CourseController extends Controller
 
     public function edit(Course $course): View
     {
-        $course->load('prerequisites');$otherCourses = Course::query()
+        $course->load('prerequisites');
+        $otherCourses = Course::query()
             ->where('id', '!=', $course->id)
             ->where('course_code', 'not like', 'REQ-%')
             ->orderBy('course_code')
@@ -118,9 +122,9 @@ class CourseController extends Controller
         ]);
     }
 
-    public function update(Request $request, Course$course): RedirectResponse
+    public function update(Request $request, Course $course): RedirectResponse
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'course_code' => [
                 'required',
                 'string',
@@ -129,14 +133,14 @@ class CourseController extends Controller
             ],
             'title' => ['required', 'string', 'max:150'],
             'college' => ['required', 'string', Rule::in(self::COLLEGES)],
-            'units' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'units' => ['nullable', 'integer', 'min:0', 'max:12'],
             'max_slots' => ['required', 'integer', 'min:0', 'max:500'],
             'prerequisite_ids' => ['nullable', 'array'],
             'prerequisite_ids.*' => ['string', 'max:50'],
         ]);
 
-        $newMaxSlots = (int)$validated['max_slots'];
-        if ($newMaxSlots <$course->enrolled_count) {
+        $newMaxSlots = (int) $validated['max_slots'];
+        if ($newMaxSlots < $course->enrolled_count) {
             return back()
                 ->withInput()
                 ->withErrors([
@@ -148,12 +152,12 @@ class CourseController extends Controller
             'course_code' => strtoupper(trim($validated['course_code'])),
             'title' => trim($validated['title']),
             'college' => trim($validated['college']),
-            'units' => (int) ($validated['units'] ?? $course->units ?? 3),
+            'units' => (int) ($validated['units'] ?? 0),
             'max_slots' => $newMaxSlots,
         ]);
 
-        $prerequisiteIds =$this->resolvePrerequisiteIds(
-            $validated['prerequisite_ids'] ?? [],$course->id
+        $prerequisiteIds = $this->resolvePrerequisiteIds(
+            $validated['prerequisite_ids'] ?? [], $course->id
         );
 
         $course->prerequisites()->sync($prerequisiteIds);
@@ -165,15 +169,16 @@ class CourseController extends Controller
 
     public function destroy(Course $course): RedirectResponse
     {
-        $code =$course->course_code;
-        $course->prerequisites()->detach();$course->delete();
+        $code = $course->course_code;
+        $course->prerequisites()->detach();
+        $course->delete();
 
         return redirect()
             ->route('courses.index')
             ->with('status', "Program {$code} deleted.");
     }
 
-    private function resolvePrerequisiteIds(array $items, int$excludeId): array
+    private function resolvePrerequisiteIds(array $items, int $excludeId): array
     {
         $labels = [
             'REQ-SHS' => 'Senior High School Form 138 / Report Card',
@@ -187,21 +192,23 @@ class CourseController extends Controller
 
         $ids = [];
 
-        foreach ($items as$item) {
-            $raw = trim((string)$item);
+        foreach ($items as $item) {
+            $raw = trim((string) $item);
             if ($raw === '') {
                 continue;
             }
 
             if (ctype_digit($raw)) {
-                $id = (int)$raw;
+                $id = (int) $raw;
                 if ($id !== $excludeId && Course::whereKey($id)->exists()) {
-                    $ids[] =$id;
+                    $ids[] = $id;
                 }
+
                 continue;
             }
 
-            $code = strtoupper($raw);$prereq = Course::firstOrCreate(
+            $code = strtoupper($raw);
+            $prereq = Course::firstOrCreate(
                 ['course_code' => $code],
                 [
                     'title' => $labels[$code] ?? $code,
@@ -211,8 +218,8 @@ class CourseController extends Controller
                 ]
             );
 
-            if ($prereq->id !==$excludeId) {
-                $ids[] =$prereq->id;
+            if ($prereq->id !== $excludeId) {
+                $ids[] = $prereq->id;
             }
         }
 

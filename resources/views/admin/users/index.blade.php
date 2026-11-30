@@ -72,7 +72,11 @@
                                                 <div class="text-xs text-gray-500">{{ $user->admin->position }}</div>
                                             @endif
                                         @else
-                                            {{ $user->student_number ?? '—' }}
+                                            @if ($user->student_number)
+                                                {{ $user->student_number }}
+                                            @else
+                                                <span class="italic text-yellow-700 text-xs">Pending Approval</span>
+                                            @endif
                                         @endif
                                     </td>
 

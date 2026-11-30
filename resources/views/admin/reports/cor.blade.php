@@ -55,7 +55,6 @@
                             <th class="border border-gray-400 px-3 py-2 text-left">Course Code</th>
                             <th class="border border-gray-400 px-3 py-2 text-left">Course Title</th>
                             <th class="border border-gray-400 px-3 py-2 text-left">College</th>
-                            <th class="border border-gray-400 px-3 py-2 text-center">Units</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -64,20 +63,13 @@
                                 <td class="border border-gray-400 px-3 py-2 font-medium">{{ $item->course->course_code }}</td>
                                 <td class="border border-gray-400 px-3 py-2">{{ $item->course->title }}</td>
                                 <td class="border border-gray-400 px-3 py-2">{{ $item->course->college ?? '—' }}</td>
-                                <td class="border border-gray-400 px-3 py-2 text-center">{{ $item->course->units }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="border border-gray-400 px-3 py-4 text-center text-gray-500">No subjects enlisted.</td>
+                                <td colspan="3" class="border border-gray-400 px-3 py-4 text-center text-gray-500">No subjects enlisted.</td>
                             </tr>
                         @endforelse
                     </tbody>
-                    <tfoot>
-                        <tr class="bg-gray-50 font-bold">
-                            <td colspan="3" class="border border-gray-400 px-3 py-2 text-right">Total Enrolled Units:</td>
-                            <td class="border border-gray-400 px-3 py-2 text-center">{{ $total_units }}</td>
-                        </tr>
-                    </tfoot>
                 </table>
 
                 <!-- Signatories -->

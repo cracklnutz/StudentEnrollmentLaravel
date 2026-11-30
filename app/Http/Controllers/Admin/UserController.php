@@ -75,7 +75,7 @@ class UserController extends Controller
             abort(404);
         }
 
-        $requirements = Course::where('course_code', 'like', 'REQ-%')
+        $requirements = Course::whereRaw("LOWER(TRIM(course_code)) LIKE 'req-%'")
             ->orderBy('course_code')
             ->get();
 
@@ -96,7 +96,7 @@ class UserController extends Controller
 
         $selectedIds = array_map('intval', $request->input('requirement_ids', []));
 
-        $requirementIds = Course::where('course_code', 'like', 'REQ-%')->pluck('id');
+        $requirementIds = Course::whereRaw("LOWER(TRIM(course_code)) LIKE 'req-%'")->pluck('id');
 
         foreach ($requirementIds as $reqId) {
             if (in_array($reqId, $selectedIds, true)) {

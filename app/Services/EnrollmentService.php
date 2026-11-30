@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\EnrollmentItem;
+use App\Models\User;
 use App\Services\Rules\RegistrationRule;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class EnrollmentService
     protected array $rules = [];
 
     /**
-     * @param RegistrationRule[] $rules
+     * @param  RegistrationRule[]  $rules
      */
     public function __construct(array $rules = [])
     {
@@ -40,7 +41,7 @@ class EnrollmentService
 
         // Polymorphic rule validation (PrerequisiteRule, SlotRule, etc.)
         foreach ($this->rules as $rule) {
-            if (!$rule->validate($enrollment->user, $course)) {
+            if (! $rule->validate($enrollment->user, $course)) {
                 throw new DomainException($rule->getErrorMessage());
             }
         }
@@ -59,12 +60,29 @@ class EnrollmentService
 
     public function approveEnrollment(Enrollment $enrollment, Admin $admin): void
     {
-        if (!$admin->canApproveEnrollments()) {
+        if (! $admin->canApproveEnrollments()) {
             throw new DomainException('You are not authorized to approve enrollments.');
         }
 
         DB::transaction(function () use ($enrollment, $admin) {
             $enrollment->loadMissing(['items.course', 'user']);
+
+            if (empty($enrollment->user->student_number)) {
+                $year = date('Y');
+
+                // Find the highest sequential number already issued this year
+                $highest = User::whereNotNull('student_number')
+                    ->where('student_number', 'like', "{$year}-%")
+                    ->get('student_number')
+                    ->map(fn ($u) => (int) substr($u->student_number, 5))
+                    ->max() ?? 0;
+
+                $nextNumber = $highest + 1;
+                $studentNumber = $year.'-'.str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+
+                $enrollment->user->student_number = $studentNumber;
+                $enrollment->user->save();
+            }
 
             $enrollment->approve($admin->id);
 
@@ -82,7 +100,7 @@ class EnrollmentService
 
     public function cancelEnrollment(Enrollment $enrollment, Admin $admin): void
     {
-        if (!$admin->canApproveEnrollments()) {
+        if (! $admin->canApproveEnrollments()) {
             throw new DomainException('You are not authorized to cancel enrollments.');
         }
 

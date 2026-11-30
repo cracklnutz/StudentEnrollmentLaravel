@@ -57,7 +57,7 @@
             </div>
 
             <!-- Summary Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bg-white p-5 shadow-sm sm:rounded-lg border-l-4 border-blue-600">
                     <div class="text-xs uppercase text-gray-500 font-semibold">Total Enrollments ({{ $semester }})</div>
                     <div class="mt-2 text-2xl font-bold text-gray-900">{{ $counts['total'] }}</div>
@@ -69,10 +69,6 @@
                 <div class="bg-white p-5 shadow-sm sm:rounded-lg border-l-4 border-yellow-500">
                     <div class="text-xs uppercase text-gray-500 font-semibold">Pending Review</div>
                     <div class="mt-2 text-2xl font-bold text-yellow-700">{{ $counts['pending'] }}</div>
-                </div>
-                <div class="bg-white p-5 shadow-sm sm:rounded-lg border-l-4 border-indigo-600">
-                    <div class="text-xs uppercase text-gray-500 font-semibold">Total Approved Units</div>
-                    <div class="mt-2 text-2xl font-bold text-indigo-700">{{ $total_approved_units }}</div>
                 </div>
             </div>
 
@@ -86,7 +82,6 @@
                                 <th class="border border-gray-300 px-4 py-2 text-left">Course Code</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Title</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">College</th>
-                                <th class="border border-gray-300 px-4 py-2 text-center">Units</th>
                                 <th class="border border-gray-300 px-4 py-2 text-center">Enrolled / Max</th>
                                 <th class="border border-gray-300 px-4 py-2 text-center">Remaining</th>
                             </tr>
@@ -97,7 +92,6 @@
                                     <td class="border border-gray-300 px-4 py-2 font-medium">{{ $course->course_code }}</td>
                                     <td class="border border-gray-300 px-4 py-2">{{ $course->title }}</td>
                                     <td class="border border-gray-300 px-4 py-2">{{ $course->college ?? '—' }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 text-center">{{ $course->units }}</td>
                                     <td class="border border-gray-300 px-4 py-2 text-center">{{ $course->enrolled_count }} / {{ $course->max_slots }}</td>
                                     <td class="border border-gray-300 px-4 py-2 text-center font-semibold">
                                         {{ max(0, $course->max_slots - $course->enrolled_count) }}
@@ -105,7 +99,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No courses found.</td>
+                                    <td colspan="5" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No courses found.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -123,7 +117,6 @@
                                 <th class="border border-gray-300 px-4 py-2 text-left">Student Number</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Student Name</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Semester</th>
-                                <th class="border border-gray-300 px-4 py-2 text-center">Units</th>
                                 <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
                                 <th class="border border-gray-300 px-4 py-2 text-center no-print">COR</th>
                             </tr>
@@ -134,7 +127,6 @@
                                     <td class="border border-gray-300 px-4 py-2">{{ $enrollment->user->student_number ?? 'N/A' }}</td>
                                     <td class="border border-gray-300 px-4 py-2 font-medium">{{ $enrollment->user->name }}</td>
                                     <td class="border border-gray-300 px-4 py-2">{{ $enrollment->semester }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 text-center">{{ $enrollment->total_units }}</td>
                                     <td class="border border-gray-300 px-4 py-2 text-center uppercase text-xs font-semibold">{{ $enrollment->status }}</td>
                                     <td class="border border-gray-300 px-4 py-2 text-center no-print">
                                         <a href="{{ route('admin.reports.cor', $enrollment) }}" class="inline-block px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-700">
@@ -144,7 +136,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No enrollments found for this filter.</td>
+                                    <td colspan="5" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No enrollments found for this filter.</td>
                                 </tr>
                             @endforelse
                         </tbody>

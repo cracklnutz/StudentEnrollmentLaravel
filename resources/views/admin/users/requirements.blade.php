@@ -17,8 +17,22 @@
                     </h1>
 
                     <div class="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-md">
-                        <p class="font-semibold text-gray-900">{{ $user->name }}</p>
-                        <p class="text-sm text-gray-600">Student Number: {{ $user->student_number ?? '—' }}</p>
+                        <div class="flex items-center gap-3 mb-1">
+                            <p class="font-semibold text-gray-900">{{ $user->name }}</p>
+                            @if ($user->is_transferee)
+                                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Transferee</span>
+                            @else
+                                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-700">New Student</span>
+                            @endif
+                        </div>
+                        <p class="text-sm text-gray-600">
+                            Student Number:
+                            @if ($user->student_number)
+                                {{ $user->student_number }}
+                            @else
+                                <span class="italic text-yellow-700">Pending Approval</span>
+                            @endif
+                        </p>
                         <p class="text-sm text-gray-600">Email: {{ $user->email }}</p>
                     </div>
 

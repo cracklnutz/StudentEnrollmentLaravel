@@ -19,14 +19,46 @@ class RegistrationTest extends TestCase
     public function test_new_users_can_register(): void
     {
         $response = $this->post('/register', [
-            'student_number' => '2026-9999',
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'is_transferee' => false,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_registered_student_has_null_student_number(): void
+    {
+        $this->post('/register', [
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'is_transferee' => false,
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'jane@example.com',
+            'student_number' => null,
+        ]);
+    }
+
+    public function test_transferee_flag_is_saved_on_registration(): void
+    {
+        $this->post('/register', [
+            'name' => 'Transfer Student',
+            'email' => 'transfer@example.com',
+            'is_transferee' => true,
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'transfer@example.com',
+            'is_transferee' => true,
+        ]);
     }
 }
