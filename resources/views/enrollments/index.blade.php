@@ -22,6 +22,7 @@
                         <th class="py-2">Total Units</th>
                         <th class="py-2">Status</th>
                         <th class="py-2">Submitted</th>
+                        <th class="py-2">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y text-sm">
@@ -46,10 +47,19 @@
                                 </span>
                             </td>
                             <td class="py-3 text-gray-500">{{ $enrollment->created_at->format('M d, Y') }}</td>
+                            <td class="py-3">
+                                @if ($enrollment->status === 'approved')
+                                    <a href="{{ route('enrollments.cor', $enrollment) }}" class="inline-block px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-md hover:bg-indigo-700">
+                                        View / Print COR
+                                    </a>
+                                @else
+                                    <span class="text-gray-400 text-xs">—</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-6 text-center text-gray-500">No enrollments yet.</td>
+                            <td colspan="6" class="py-6 text-center text-gray-500">No enrollments yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

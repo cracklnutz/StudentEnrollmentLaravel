@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/enrollments/add-course', [EnrollmentController::class, 'addCourse'])->name('enrollments.add-course');
     Route::delete('/enrollments/items/{item}', [EnrollmentController::class, 'removeCourse'])->name('enrollments.remove-course');
     Route::post('/enrollments/{enrollment}/submit', [EnrollmentController::class, 'submit'])->name('enrollments.submit');
+    Route::get('/enrollments/{enrollment}/cor', [EnrollmentController::class, 'cor'])->name('enrollments.cor');
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/enrollments', [EnrollmentApprovalController::class, 'index'])->name('enrollments.index');

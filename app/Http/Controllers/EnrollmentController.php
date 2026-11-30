@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\EnrollmentItem;
+use App\Reports\StudentCORReport;
 use App\Services\EnrollmentService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,6 @@ class EnrollmentController extends Controller
 
     public function index(): View
     {
-
 
         $this->ensureStudent();
         $enrollments = Enrollment::with('items.course')
@@ -51,7 +51,7 @@ class EnrollmentController extends Controller
             ->where('course_code', 'not like', 'REQ-%')
             ->when($request->search, function ($query, $search) {
                 $query->where('course_code', 'like', "%{$search}%")
-                      ->orWhere('title', 'like', "%{$search}%");
+                    ->orWhere('title', 'like', "%{$search}%");
             })
             ->paginate(10)
             ->withQueryString();
@@ -75,6 +75,7 @@ class EnrollmentController extends Controller
 
         try {
             $service->addCourse($enrollment, $course);
+
             return back()->with('success', "{$course->course_code} added to your enrollment.");
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
@@ -106,10 +107,30 @@ class EnrollmentController extends Controller
 
         try {
             $enrollment->submit();
+
             return redirect()->route('enrollments.index')
                 ->with('success', 'Enrollment submitted for admin approval.');
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    public function cor(Enrollment $enrollment): View
+    {
+        $this->ensureStudent();
+
+        if ($enrollment->user_id !== Auth::id()) {
+            abort(403, 'You can only view your own Certificate of Registration.');
+        }
+
+        if ($enrollment->status !== 'approved') {
+            abort(403, 'Certificate of Registration is only available for approved enrollments.');
+        }
+
+        $data = (new StudentCORReport)->generate([
+            'enrollment_id' => $enrollment->id,
+        ]);
+
+        return view('admin.reports.cor', $data);
     }
 }

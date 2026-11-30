@@ -5,9 +5,15 @@
                 {{ __('Certificate of Registration (COR)') }}
             </h2>
             <div class="flex gap-2">
-                <a href="{{ route('admin.reports.index') }}" class="px-4 py-2 bg-gray-200 text-gray-800 text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-gray-300">
-                    Back to Reports
-                </a>
+                @if (auth()->user()?->role === 'student')
+                    <a href="{{ route('enrollments.index') }}" class="px-4 py-2 bg-gray-200 text-gray-800 text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-gray-300">
+                        Back to My Enrollments
+                    </a>
+                @else
+                    <a href="{{ route('admin.reports.index') }}" class="px-4 py-2 bg-gray-200 text-gray-800 text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-gray-300">
+                        Back to Reports
+                    </a>
+                @endif
                 <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-indigo-700">
                     Print COR
                 </button>
