@@ -1,4 +1,10 @@
 <x-guest-layout>
+    {{-- Page heading --}}
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-indigo-950">Welcome back</h2>
+        <p class="mt-1 text-sm text-gray-500">Sign in to your academic portal account.</p>
+    </div>
+
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -27,21 +33,28 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded border-purple-200 text-sky-500 shadow-sm focus:ring-sky-500" name="remember">
                 <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="flex items-center justify-end mt-5 gap-3">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                <a class="text-sm text-indigo-600 hover:text-indigo-800 underline rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-colors" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <x-primary-button>
                 {{ __('Log in') }}
             </x-primary-button>
+        </div>
+
+        <div class="mt-5 pt-5 border-t border-purple-100 text-center">
+            <p class="text-sm text-gray-500">
+                Don't have an account?
+                <a href="{{ route('register') }}" class="font-medium text-sky-600 hover:text-sky-800 transition-colors">Create one</a>
+            </p>
         </div>
     </form>
 </x-guest-layout>

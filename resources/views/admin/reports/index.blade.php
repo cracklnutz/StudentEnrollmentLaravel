@@ -1,10 +1,10 @@
 <x-app-layout>
     <style>
         @media print {
-            nav, header, .no-print {
+            nav, header, aside, .no-print {
                 display: none !important;
             }
-            body, .min-h-screen {
+            body, .min-h-screen, main {
                 background: #ffffff !important;
             }
             .py-12 {
@@ -18,18 +18,19 @@
     </style>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="font-semibold text-lg text-slate-800 leading-tight">
                 {{ __('Enrollment Reports') }}
             </h2>
-            <button onclick="window.print()" class="px-4 py-2 bg-gray-800 text-white text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-gray-700">
+            <button onclick="window.print()" class="no-print px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
                 Print Summary
             </button>
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Print-Only Header -->
+
+            {{-- Print-Only Header --}}
             <div class="hidden print-only text-center border-b border-gray-300 pb-4 mb-4">
                 <h1 class="text-lg font-bold uppercase">University of Southern Mindanao</h1>
                 <p class="text-xs text-gray-600">Kabacan, North Cotabato</p>
@@ -37,69 +38,92 @@
                 <p class="text-xs text-gray-500">Generated: {{ $generated_at }}</p>
             </div>
 
-            <!-- Semester Filter -->
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg no-print">
+            {{-- Semester Filter --}}
+            <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm p-6 no-print">
                 <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-end gap-4">
                     <div>
-                        <label for="semester" class="block text-sm font-medium text-gray-700">Filter by Semester</label>
-                        <select name="semester" id="semester" class="mt-1 block w-64 rounded-md border-gray-300 shadow-sm">
+                        <label for="semester" class="block text-sm font-medium text-indigo-900 mb-1">Filter by Semester</label>
+                        <select name="semester" id="semester" class="block w-64 rounded-xl border-purple-200 shadow-sm focus:border-sky-500 focus:ring-sky-500 text-sm">
                             <option value="">All Semesters</option>
                             @foreach ($available_semesters as $sem)
                                 <option value="{{ $sem }}" @selected($semester === $sem)>{{ $sem }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700">
+                    <button type="submit" class="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-xl shadow-sm transition-colors">
                         Apply Filter
                     </button>
                     <span class="text-xs text-gray-500 ml-auto">Generated: {{ $generated_at }}</span>
                 </form>
             </div>
 
-            <!-- Summary Cards -->
+            {{-- Summary KPI Cards --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white p-5 shadow-sm sm:rounded-lg border-l-4 border-blue-600">
-                    <div class="text-xs uppercase text-gray-500 font-semibold">Total Enrollments ({{ $semester }})</div>
-                    <div class="mt-2 text-2xl font-bold text-gray-900">{{ $counts['total'] }}</div>
+                <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-sky-100">
+                            <svg class="w-5 h-5 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                        </span>
+                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Enrollments ({{ $semester ?: 'All' }})</span>
+                    </div>
+                    <div class="text-3xl font-bold text-slate-900">{{ $counts['total'] }}</div>
                 </div>
-                <div class="bg-white p-5 shadow-sm sm:rounded-lg border-l-4 border-green-600">
-                    <div class="text-xs uppercase text-gray-500 font-semibold">Approved</div>
-                    <div class="mt-2 text-2xl font-bold text-green-700">{{ $counts['approved'] }}</div>
+                <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </span>
+                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Approved</span>
+                    </div>
+                    <div class="text-3xl font-bold text-emerald-700">{{ $counts['approved'] }}</div>
                 </div>
-                <div class="bg-white p-5 shadow-sm sm:rounded-lg border-l-4 border-yellow-500">
-                    <div class="text-xs uppercase text-gray-500 font-semibold">Pending Review</div>
-                    <div class="mt-2 text-2xl font-bold text-yellow-700">{{ $counts['pending'] }}</div>
+                <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm p-5">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-amber-100">
+                            <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </span>
+                        <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pending Review</span>
+                    </div>
+                    <div class="text-3xl font-bold text-amber-700">{{ $counts['pending'] }}</div>
                 </div>
             </div>
 
-            <!-- Course Slot Utilization -->
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">Course Slot Utilization</h3>
+            {{-- Course Slot Utilization --}}
+            <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm p-6">
+                <h3 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-5">Course Slot Utilization</h3>
                 <div class="overflow-x-auto">
-                    <table class="w-full border-collapse border border-gray-300 text-sm">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="border border-gray-300 px-4 py-2 text-left">Course Code</th>
-                                <th class="border border-gray-300 px-4 py-2 text-left">Title</th>
-                                <th class="border border-gray-300 px-4 py-2 text-left">College</th>
-                                <th class="border border-gray-300 px-4 py-2 text-center">Enrolled / Max</th>
-                                <th class="border border-gray-300 px-4 py-2 text-center">Remaining</th>
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="bg-purple-50/70">
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider rounded-l-lg">Course Code</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider">Title</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider">College</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider text-center">Enrolled / Max</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider text-center rounded-r-lg">Remaining</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="divide-y divide-purple-100">
                             @forelse ($courses as $course)
-                                <tr>
-                                    <td class="border border-gray-300 px-4 py-2 font-medium">{{ $course->course_code }}</td>
-                                    <td class="border border-gray-300 px-4 py-2">{{ $course->title }}</td>
-                                    <td class="border border-gray-300 px-4 py-2">{{ $course->college ?? '—' }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 text-center">{{ $course->enrolled_count }} / {{ $course->max_slots }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 text-center font-semibold">
+                                <tr class="hover:bg-violet-50/40 transition-colors">
+                                    <td class="py-3 px-3">
+                                        <span class="inline-block bg-sky-100 text-sky-800 px-2 py-0.5 rounded-lg text-xs font-semibold">{{ $course->course_code }}</span>
+                                    </td>
+                                    <td class="py-3 px-3 text-slate-700">{{ $course->title }}</td>
+                                    <td class="py-3 px-3 text-gray-600">{{ $course->college ?? '—' }}</td>
+                                    <td class="py-3 px-3 text-center font-medium text-slate-800">{{ $course->enrolled_count }} / {{ $course->max_slots }}</td>
+                                    <td class="py-3 px-3 text-center font-semibold text-slate-900">
                                         {{ max(0, $course->max_slots - $course->enrolled_count) }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No courses found.</td>
+                                    <td colspan="5" class="py-8 text-center text-gray-500">No courses found.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -107,38 +131,46 @@
                 </div>
             </div>
 
-            <!-- Student Enrollments & COR Links -->
-            <div class="bg-white p-6 shadow-sm sm:rounded-lg">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">Student Enrollment Records</h3>
+            {{-- Student Enrollments & COR Links --}}
+            <div class="bg-white rounded-2xl border border-purple-100/80 shadow-sm p-6">
+                <h3 class="text-sm font-semibold text-slate-700 uppercase tracking-wider mb-5">Student Enrollment Records</h3>
                 <div class="overflow-x-auto">
-                    <table class="w-full border-collapse border border-gray-300 text-sm">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="border border-gray-300 px-4 py-2 text-left">Student Number</th>
-                                <th class="border border-gray-300 px-4 py-2 text-left">Student Name</th>
-                                <th class="border border-gray-300 px-4 py-2 text-left">College</th>
-                                <th class="border border-gray-300 px-4 py-2 text-left">Semester</th>
-                                <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
-                                <th class="border border-gray-300 px-4 py-2 text-center no-print">COR</th>
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="bg-purple-50/70">
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider rounded-l-lg">Student Number</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider">Student Name</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider">College</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider">Semester</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider text-center">Status</th>
+                                <th class="py-2.5 px-3 text-xs font-semibold text-purple-900 uppercase tracking-wider text-center rounded-r-lg no-print">COR</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="divide-y divide-purple-100">
                             @forelse ($enrollments as $enrollment)
-                                <tr>
-                                    <td class="border border-gray-300 px-4 py-2">{{ $enrollment->user->student_number ?? 'N/A' }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 font-medium">{{ $enrollment->user->name }}</td>
-                                    <td class="border border-gray-300 px-4 py-2">{{ $enrollment->collegesDisplay('—') }}</td>
-                                    <td class="border border-gray-300 px-4 py-2">{{ $enrollment->semester }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 text-center uppercase text-xs font-semibold">{{ $enrollment->status }}</td>
-                                    <td class="border border-gray-300 px-4 py-2 text-center no-print">
-                                        <a href="{{ route('admin.reports.cor', $enrollment) }}" class="inline-block px-3 py-1 bg-indigo-600 text-white text-xs rounded hover:bg-indigo-700">
+                                <tr class="hover:bg-violet-50/40 transition-colors">
+                                    <td class="py-3 px-3 text-gray-600">{{ $enrollment->user->student_number ?? 'N/A' }}</td>
+                                    <td class="py-3 px-3 font-medium text-slate-800">{{ $enrollment->user->name }}</td>
+                                    <td class="py-3 px-3 text-gray-600">{{ $enrollment->collegesDisplay('—') }}</td>
+                                    <td class="py-3 px-3 text-gray-600">{{ $enrollment->semester }}</td>
+                                    <td class="py-3 px-3 text-center">
+                                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold uppercase
+                                            {{ $enrollment->status === 'approved' ? 'bg-emerald-100 text-emerald-800' : '' }}
+                                            {{ $enrollment->status === 'pending' ? 'bg-amber-100 text-amber-800' : '' }}
+                                            {{ $enrollment->status === 'cancelled' ? 'bg-rose-100 text-rose-800' : '' }}
+                                            {{ $enrollment->status === 'draft' ? 'bg-slate-100 text-slate-700' : '' }}">
+                                            {{ $enrollment->status }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-3 text-center no-print">
+                                        <a href="{{ route('admin.reports.cor', $enrollment) }}" class="inline-block px-3 py-1 bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium rounded-lg shadow-sm transition-colors">
                                             View / Print COR
                                         </a>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No enrollments found for this filter.</td>
+                                    <td colspan="6" class="py-8 text-center text-gray-500">No enrollments found for this filter.</td>
                                 </tr>
                             @endforelse
                         </tbody>

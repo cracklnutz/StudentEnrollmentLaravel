@@ -1,4 +1,9 @@
 <x-guest-layout>
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-indigo-950">Set new password</h2>
+        <p class="mt-1 text-sm text-gray-500">Choose a strong new password for your account.</p>
+    </div>
+
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 
@@ -30,7 +35,7 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="flex items-center justify-end mt-5">
             <x-primary-button>
                 {{ __('Reset Password') }}
             </x-primary-button>
