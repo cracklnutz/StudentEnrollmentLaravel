@@ -10,8 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Enrollment extends Model
 {
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
@@ -70,5 +73,16 @@ class Enrollment extends Model
 
         $this->status = self::STATUS_CANCELLED;
         $this->save();
+    }
+
+    public function collegesDisplay(string $fallback = '—'): string
+    {
+        $colleges = $this->items
+            ->map(fn (EnrollmentItem $item): string => trim((string) ($item->course?->college ?? '')))
+            ->filter()
+            ->unique()
+            ->implode(', ');
+
+        return $colleges !== '' ? $colleges : $fallback;
     }
 }

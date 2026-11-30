@@ -16,7 +16,7 @@ class UserController extends Controller
     {
         $search = $request->input('search');
 
-        $users = User::with('admin')
+        $users = User::with(['admin', 'enrollments.items.course'])
             ->when($search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")

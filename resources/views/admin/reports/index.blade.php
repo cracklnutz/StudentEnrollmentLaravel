@@ -116,6 +116,7 @@
                             <tr>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Student Number</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Student Name</th>
+                                <th class="border border-gray-300 px-4 py-2 text-left">College</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Semester</th>
                                 <th class="border border-gray-300 px-4 py-2 text-center">Status</th>
                                 <th class="border border-gray-300 px-4 py-2 text-center no-print">COR</th>
@@ -126,6 +127,7 @@
                                 <tr>
                                     <td class="border border-gray-300 px-4 py-2">{{ $enrollment->user->student_number ?? 'N/A' }}</td>
                                     <td class="border border-gray-300 px-4 py-2 font-medium">{{ $enrollment->user->name }}</td>
+                                    <td class="border border-gray-300 px-4 py-2">{{ $enrollment->collegesDisplay('—') }}</td>
                                     <td class="border border-gray-300 px-4 py-2">{{ $enrollment->semester }}</td>
                                     <td class="border border-gray-300 px-4 py-2 text-center uppercase text-xs font-semibold">{{ $enrollment->status }}</td>
                                     <td class="border border-gray-300 px-4 py-2 text-center no-print">
@@ -136,7 +138,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No enrollments found for this filter.</td>
+                                    <td colspan="6" class="border border-gray-300 px-4 py-4 text-center text-gray-500">No enrollments found for this filter.</td>
                                 </tr>
                             @endforelse
                         </tbody>

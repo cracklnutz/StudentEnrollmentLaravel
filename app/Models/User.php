@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -80,5 +81,27 @@ class User extends Authenticatable
     public function admin(): HasOne
     {
         return $this->hasOne(Admin::class);
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function enrolledCollegeLabel(): string
+    {
+        $nonCancelled = $this->enrollments
+            ->where('status', '!=', Enrollment::STATUS_CANCELLED)
+            ->sortByDesc(fn (Enrollment $enrollment): array => [
+                $enrollment->created_at?->timestamp ?? 0,
+                $enrollment->id,
+            ]);
+
+        $preferred = $nonCancelled
+            ->where('status', Enrollment::STATUS_APPROVED)
+            ->first(fn (Enrollment $enrollment): bool => $enrollment->collegesDisplay('') !== '')
+            ?? $nonCancelled->first(fn (Enrollment $enrollment): bool => $enrollment->collegesDisplay('') !== '');
+
+        return $preferred?->collegesDisplay('Not Enrolled') ?? 'Not Enrolled';
     }
 }
