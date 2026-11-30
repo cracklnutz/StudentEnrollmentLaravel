@@ -163,9 +163,13 @@
                                         </span>
                                     </td>
                                     <td class="py-3 px-3 text-center no-print">
-                                        <a href="{{ route('admin.reports.cor', $enrollment) }}" class="inline-block px-3 py-1 bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium rounded-lg shadow-sm transition-colors">
+                                        @if($enrollment->status === 'approved')
+<a href="{{ route('admin.reports.cor', $enrollment) }}" class="inline-block px-3 py-1 bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium rounded-lg shadow-sm transition-colors">
                                             View / Print COR
                                         </a>
+@else
+<span class="text-xs text-slate-400">—</span>
+@endif
                                     </td>
                                 </tr>
                             @empty
