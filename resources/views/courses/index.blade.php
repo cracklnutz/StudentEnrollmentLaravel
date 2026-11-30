@@ -4,9 +4,11 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 {{ __('Program Catalog') }}
             </h2>
-            <a href="{{ route('courses.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700">
-                + Add Program
-            </a>
+            @if (auth()->user()?->role === 'admin')
+                <a href="{{ route('courses.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700">
+                    + Add Program
+                </a>
+            @endif
         </div>
     </x-slot>
 
@@ -107,7 +109,9 @@
                             <th style="width: 26%;">Program Title</th>
                             <th style="width: 15%;">Slots (Live)</th>
                             <th style="width: 35%;">Prerequisites Needed</th>
-                            <th style="width: 12%;">Actions</th>
+                            @if (auth()->user()?->role === 'admin')
+                                <th style="width: 12%;">Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -136,16 +140,18 @@
                                         <span>None</span>
                                     @endforelse
                                 </td>
-                                <td>
-                                    <div class="actions">
-                                        <a href="{{ route('courses.edit', $course) }}" class="btn btn-secondary btn-sm">Edit</a>
-                                        <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Delete program {{ $course->course_code }}?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn-danger">Delete</button>
-                                        </form>
-                                    </div>
-                                </td>
+                                @if (auth()->user()?->role === 'admin')
+                                    <td>
+                                        <div class="actions">
+                                            <a href="{{ route('courses.edit', $course) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                            <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Delete program {{ $course->course_code }}?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-danger">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>

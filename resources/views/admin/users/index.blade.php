@@ -46,7 +46,7 @@
                             <tr class="bg-gray-100">
                                 <th class="border border-gray-300 px-4 py-2 text-left">Name</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Email</th>
-                                <th class="border border-gray-300 px-4 py-2 text-left">Student Number</th>
+                                <th class="border border-gray-300 px-4 py-2 text-left">ID Number</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Role</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Status</th>
                                 <th class="border border-gray-300 px-4 py-2 text-left">Action</th>
@@ -64,10 +64,19 @@
                                         {{ $user->email }}
                                     </td>
 
+                                    {{-- 3rd Column: ID Number --}}
                                     <td class="border border-gray-300 px-4 py-2">
-                                        {{ $user->student_number }}
+                                        @if ($user->role === 'admin')
+                                            <div class="font-medium text-gray-900">{{ $user->admin?->employee_id ?? 'N/A' }}</div>
+                                            @if ($user->admin?->position)
+                                                <div class="text-xs text-gray-500">{{ $user->admin->position }}</div>
+                                            @endif
+                                        @else
+                                            {{ $user->student_number ?? '—' }}
+                                        @endif
                                     </td>
 
+                                    {{-- 4th Column: Role --}}
                                     <td class="border border-gray-300 px-4 py-2">
                                         {{ $user->role }}
                                     </td>
@@ -102,12 +111,12 @@
                                             </form>
                                         @endif
 
-                                        @if ($user->role === 'admin')
+                                        @if ($user->role === 'admin' ? 'Edit' : 'Make Admin')
                                             <a
-                                                href="{{ route('admin.users.edit', $user) }}"
-                                                class="mt-2 inline-block px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                                            href="{{ route('admin.users.edit', $user) }}"
+                                            class="mt-2 inline-block px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                                             >
-                                                Edit
+                                                {{ $user->role === 'admin' ? 'Edit' : 'Make Admin' }}
                                             </a>
                                         @endif
                                     </td>

@@ -14,8 +14,14 @@ use Illuminate\View\View;
 
 class EnrollmentController extends Controller
 {
+    private function ensureStudent(): void
+    {
+        abort_if(Auth::user()?->role !== 'student', 403, 'Only students can manage course enrollments.');
+    }
+
     public function index(): View
     {
+        $this->ensureStudent();
         $enrollments = Enrollment::with('items.course')
             ->where('user_id', Auth::id())
             ->latest()
@@ -26,6 +32,7 @@ class EnrollmentController extends Controller
 
     public function create(Request $request): View
     {
+        $this->ensureStudent();
         $semester = $request->input('semester', '1st Semester 2026-2027');
 
         $draft = Enrollment::with('items.course')
@@ -51,6 +58,7 @@ class EnrollmentController extends Controller
 
     public function addCourse(Request $request, EnrollmentService $service): RedirectResponse
     {
+        $this->ensureStudent();
         $validated = $request->validate([
             'enrollment_id' => ['required', 'exists:enrollments,id'],
             'course_id' => ['required', 'exists:courses,id'],
@@ -72,6 +80,7 @@ class EnrollmentController extends Controller
 
     public function removeCourse(EnrollmentItem $item): RedirectResponse
     {
+        $this->ensureStudent();
         $enrollment = $item->enrollment;
 
         if ($enrollment->user_id !== Auth::id() || $enrollment->status !== Enrollment::STATUS_DRAFT) {
@@ -87,6 +96,7 @@ class EnrollmentController extends Controller
 
     public function submit(Enrollment $enrollment): RedirectResponse
     {
+        $this->ensureStudent();
         if ($enrollment->user_id !== Auth::id()) {
             abort(403);
         }

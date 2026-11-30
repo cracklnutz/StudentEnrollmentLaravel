@@ -12,7 +12,8 @@ class UserController extends Controller
     {
         $search = $request->input('search');
 
-        $users = User::when($search, function ($query) use ($search) {
+        $users = User::with('admin')
+        ->when($search, function ($query, $search) {
             $query->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")
                 ->orWhere('student_number', 'like', "%{$search}%");
@@ -52,6 +53,8 @@ class UserController extends Controller
             'employee_id' => ['required', 'string', 'max:255'],
             'position' => ['required', 'string', 'max:255'],
         ]);
+
+        $user->update(['role' => 'admin']);
 
         $user->admin()->updateOrCreate(
             ['user_id' => $user->id],

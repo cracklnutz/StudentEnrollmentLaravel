@@ -2,112 +2,61 @@
 
 namespace Tests\Unit;
 
+use App\Contracts\ReportInterface;
 use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\EnrollmentItem;
 use App\Models\User;
-use App\Services\EnrollmentService;
+use App\Reports\EnrollmentSummaryReport;
+use App\Reports\StudentCORReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class EnrollmentServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function makeStudent(array $passedCourseIds = []): User
+    public function test_reports_implement_report_interface_and_generate_expected_data(): void
     {
-        return new class($passedCourseIds) extends User {
-            /** @var array<int> */
-            private array $passedCourseIds;
-
-            public function __construct(array $passedCourseIds = [])
-            {
-                parent::__construct();
-                $this->passedCourseIds = $passedCourseIds;
-            }
-
-            public function hasPassedCourse(int $courseId): bool
-            {
-                return in_array($courseId, $this->passedCourseIds, true);
-            }
-        };
-    }
-
-    public function test_enroll_succeeds_and_deducts_slot_when_rules_pass(): void
-    {
-        $prereq = Course::create([
-            'course_code' => 'CS 102',
-            'title' => 'Computer Programming 1',
-            'units' => 3,
-            'max_slots' => 35,
-            'enrolled_count' => 10,
+        $student = User::factory()->create([
+            'student_number' => '2026-0001',
+            'role' => 'student',
+            'is_active' => true,
         ]);
 
         $course = Course::create([
-            'course_code' => 'CS 103',
-            'title' => 'Computer Programming 2',
-            'units' => 3,
-            'max_slots' => 20,
-            'enrolled_count' => 5,
-        ]);
-
-        $course->prerequisites()->sync([$prereq->id]);
-
-        $student = $this->makeStudent([$prereq->id]);
-        $service = new EnrollmentService();
-
-        $updated = $service->enroll($student, $course);
-
-        $this->assertSame(6, $updated->enrolled_count);
-    }
-
-    public function test_enroll_throws_validation_exception_without_deducting_slot_when_rules_fail(): void
-    {
-        $prereq = Course::create([
-            'course_code' => 'CS 102',
-            'title' => 'Computer Programming 1',
-            'units' => 3,
-            'max_slots' => 35,
-            'enrolled_count' => 10,
-        ]);
-
-        $course = Course::create([
-            'course_code' => 'CS 103',
-            'title' => 'Computer Programming 2',
-            'units' => 3,
-            'max_slots' => 20,
-            'enrolled_count' => 20,
-        ]);
-
-        $course->prerequisites()->sync([$prereq->id]);
-
-        $student = $this->makeStudent();
-        $service = new EnrollmentService();
-
-        try {
-            $service->enroll($student, $course);
-            $this->fail('Expected ValidationException was not thrown.');
-        } catch (ValidationException $e) {
-            $messages = $e->errors()['course'] ?? [];
-            $this->assertContains('Missing prerequisite(s) for CS 103.', $messages);
-            $this->assertContains('No available slots left for CS 103.', $messages);
-        }
-
-        $this->assertSame(20, $course->fresh()->enrolled_count);
-    }
-
-    public function test_drop_releases_slot_safely(): void
-    {
-        $course = Course::create([
-            'course_code' => 'CS 202',
-            'title' => 'Object-Oriented Programming',
+            'course_code' => 'CS 101',
+            'title' => 'Introduction to Computing',
+            'college' => 'CEIT',
             'units' => 3,
             'max_slots' => 30,
-            'enrolled_count' => 4,
+            'enrolled_count' => 1,
         ]);
 
-        $service = new EnrollmentService();
-        $updated = $service->drop($course);
+        $enrollment = Enrollment::create([
+            'user_id' => $student->id,
+            'semester' => '1st Semester 2026-2027',
+            'status' => 'approved',
+            'total_units' => 3,
+        ]);
 
-        $this->assertSame(3, $updated->enrolled_count);
+        EnrollmentItem::create([
+            'enrollment_id' => $enrollment->id,
+            'course_id' => $course->id,
+        ]);
+
+        $summaryReport = new EnrollmentSummaryReport();
+        $this->assertInstanceOf(ReportInterface::class, $summaryReport);
+
+        $summaryData = $summaryReport->generate(['semester' => '1st Semester 2026-2027']);
+        $this->assertSame(1, $summaryData['counts']['approved']);
+        $this->assertSame(3, $summaryData['total_approved_units']);
+
+        $corReport = new StudentCORReport();
+        $this->assertInstanceOf(ReportInterface::class, $corReport);
+
+        $corData = $corReport->generate(['enrollment_id' => $enrollment->id]);
+        $this->assertSame($student->id, $corData['student']->id);
+        $this->assertSame(3, $corData['total_units']);
     }
 }

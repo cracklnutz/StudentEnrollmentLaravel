@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/enrollments/{enrollment}/approve', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'approve'])->name('enrollments.approve');
         Route::post('/enrollments/{enrollment}/cancel', [\App\Http\Controllers\Admin\EnrollmentApprovalController::class, 'cancel'])->name('enrollments.cancel');
         Route::get('/audit-logs', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/cor/{enrollment}', [\App\Http\Controllers\Admin\ReportController::class, 'cor'])->name('reports.cor');
     });
 });
 
@@ -50,7 +52,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::patch('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])
     ->name('users.update');
-    
+
     });
 
 require __DIR__.'/auth.php';
