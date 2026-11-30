@@ -1,0 +1,12 @@
+[33mc620ce3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Add sample seeders, README, sanitized .env.example, and UML diagrams
+ UML_DIAGRAMS.md                                            | 534 [32m++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++[m
+ app/Http/Controllers/Admin/UserController.php              |   2 [32m+[m[31m-[m
+ app/Models/Enrollment.php                                  |  14 [32m++[m
+ app/Models/User.php                                        |  23 [32m+++[m
+ app/Rules/PrerequisiteRule.php                             |  31 [32m+++[m[31m-[m
+ resources/views/admin/reports/index.blade.php              |   4 [32m+[m[31m-[m
+ resources/views/admin/users/index.blade.php                | 201 [32m++++++++++++++[m[31m------------[m
+ resources/views/enrollments/index.blade.php                |   4 [32m+[m[31m-[m
+ tests/Feature/CollegeDisplayAndPrerequisiteMessageTest.php | 262 [32m+++++++++++++++++++++++++++++++++[m
+ tests/Unit/CourseEnrollmentRulesTest.php                   |  83 [32m++++++++++[m[31m-[m
+ 10 files changed, 1055 insertions(+), 103 deletions(-)
