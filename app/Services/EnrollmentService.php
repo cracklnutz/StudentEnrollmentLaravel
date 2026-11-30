@@ -8,7 +8,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\EnrollmentItem;
 use App\Models\User;
-use App\Services\Rules\RegistrationRule;
+use App\Rules\RegistrationRule;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
