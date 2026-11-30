@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
                 'student_number' => null,
                 'email_verified_at' => now(),
             ]
-        );
+        ));
 
         Admin::updateOrCreate(
             ['user_id' => $leadAdmin->id],
@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
                 'student_number' => null,
                 'email_verified_at' => now(),
             ]
-        );
+        ));
 
         Admin::updateOrCreate(
             ['user_id' => $registrarAdmin->id],
@@ -65,7 +65,7 @@ class DatabaseSeeder extends Seeder
                 'student_number' => null,
                 'email_verified_at' => now(),
             ]
-        );
+        ));
 
         User::unguarded(fn () => User::updateOrCreate(
             ['email' => 'transferee@usm.edu.ph'],
@@ -78,7 +78,7 @@ class DatabaseSeeder extends Seeder
                 'student_number' => null,
                 'email_verified_at' => now(),
             ]
-        );
+        ));
 
         $requirements = [
             'REQ-SHS'  => 'Senior High School Report Card (Form 138)',
